@@ -6,6 +6,24 @@ larger, externally maintained catalogue is a later addition that reuses this
 exact shape.
 """
 
-from .loader import bootstrap_sites, load_sites
+from .loader import bootstrap_sites, load_effective_sites, load_sites
+from .refresh import (
+    CatalogManifest,
+    clear_cached_catalog,
+    fetch_catalog,
+    load_cached_catalog,
+    merge_catalogs,
+    refresh_catalog,
+)
 
-__all__ = ["bootstrap_sites", "load_sites"]
+__all__ = [
+    "CatalogManifest",
+    "bootstrap_sites",
+    "clear_cached_catalog",
+    "fetch_catalog",
+    "load_cached_catalog",
+    "load_effective_sites",
+    "load_sites",
+    "merge_catalogs",
+    "refresh_catalog",
+]

@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 from ... import __version__
-from ...catalog import load_sites
+from ...catalog import load_effective_sites
 from ...catalog.loader import CatalogError
 from ...engine.config import ScanConfig
 from ...engine.models import ScanReport, Verdict
@@ -84,7 +84,7 @@ def render_table(report: ScanReport, *, only_found: bool) -> str:
 
 
 async def _scan(args: argparse.Namespace) -> ScanReport:
-    sites = load_sites(args.sites)
+    sites = load_effective_sites(args.sites)
     scanner = Scanner(_config_from_args(args))
     return await scanner.scan(args.username, sites)
 

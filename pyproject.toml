@@ -45,6 +45,7 @@ serve = [
 [project.scripts]
 tracehound = "tracehound.interfaces.cli.main:main"
 tracehound-serve = "tracehound.service.app:run"
+tracehound-catalog = "tracehound.interfaces.catalog_cli:main"
 
 [project.urls]
 Homepage = "https://github.com/sadiqkhzn/tracehound"

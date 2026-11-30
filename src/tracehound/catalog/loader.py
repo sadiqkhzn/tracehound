@@ -51,3 +51,23 @@ def load_sites(path: Path | None = None) -> dict[str, str]:
     except json.JSONDecodeError as exc:
         raise CatalogError(f"invalid JSON in {path}: {exc}") from exc
     return _validate(raw, str(path))
+
+
+def load_effective_sites(
+    path: Path | None = None, *, cache_dir: Path | None = None, include_cached: bool = True
+) -> dict[str, str]:
+    """The catalogue a scan should actually use.
+
+    A custom ``path`` is returned as-is. Otherwise the bundled bootstrap is merged
+    with any cached external catalogue (see :mod:`tracehound.catalog.refresh`), so
+    a refreshed catalogue takes effect without a release.
+    """
+    base = load_sites(path)
+    if path is not None or not include_cached:
+        return base
+    from .refresh import load_cached_catalog, merge_catalogs
+
+    cached = load_cached_catalog(cache_dir)
+    if cached is None:
+        return base
+    return merge_catalogs(base, cached[0])
