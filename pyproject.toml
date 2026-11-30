@@ -35,10 +35,16 @@ dev = [
     "ruff==0.16.9",
     "mypy==2.3.1",
     "pre-commit>=3.7",
+    "httpx>=0.27",
+]
+serve = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
 ]
 
 [project.scripts]
 tracehound = "tracehound.interfaces.cli.main:main"
+tracehound-serve = "tracehound.service.app:run"
 
 [project.urls]
 Homepage = "https://github.com/sadiqkhzn/tracehound"
@@ -67,7 +73,7 @@ disallow_untyped_defs = true
 # Tolerate selectolax being absent from the type environment; when its inline
 # types are present, the engine code is written to satisfy them.
 [[tool.mypy.overrides]]
-module = ["selectolax.*"]
+module = ["selectolax.*", "uvicorn.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
