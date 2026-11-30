@@ -11,13 +11,17 @@ from fastapi import FastAPI, HTTPException
 
 from .. import __version__
 from ..engine.config import ScanConfig
+from ..store import MemoryResultStore
 from .jobs import JobStore
 from .models import Health, JobCreated, JobView, ScanRequest
+
+#: How long the default in-memory cache keeps a scan result (seconds).
+DEFAULT_CACHE_TTL = 300.0
 
 
 def create_app(store: JobStore | None = None) -> FastAPI:
     app = FastAPI(title="tracehound", version=__version__)
-    jobs = store or JobStore()
+    jobs = store or JobStore(cache=MemoryResultStore(), cache_ttl=DEFAULT_CACHE_TTL)
 
     @app.get("/healthz", response_model=Health)
     async def healthz() -> Health:
@@ -38,6 +42,7 @@ def create_app(store: JobStore | None = None) -> FastAPI:
             id=job.id,
             username=job.username,
             state=job.state.value,
+            cached=job.cached,
             report=job.report,
             error=job.error,
         )

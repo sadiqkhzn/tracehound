@@ -19,6 +19,7 @@ from enum import Enum
 from typing import Any
 
 from ..engine.config import ScanConfig
+from ..store import ResultStore, cache_key
 
 #: Runs one scan and returns the report dict. Injected so the store never has a
 #: hard dependency on the network.
@@ -43,6 +44,7 @@ class Job:
     created_at: str
     report: dict[str, Any] | None = None
     error: str | None = None
+    cached: bool = False
 
 
 async def _default_scan(
@@ -56,9 +58,18 @@ async def _default_scan(
 class JobStore:
     """Create, run and look up scan jobs, keeping at most ``max_jobs`` of them."""
 
-    def __init__(self, scan_fn: ScanFn | None = None, *, max_jobs: int = 1000) -> None:
+    def __init__(
+        self,
+        scan_fn: ScanFn | None = None,
+        *,
+        max_jobs: int = 1000,
+        cache: ResultStore | None = None,
+        cache_ttl: float | None = None,
+    ) -> None:
         self._scan_fn = scan_fn or _default_scan
         self._max_jobs = max_jobs
+        self._cache = cache
+        self._cache_ttl = cache_ttl
         self._jobs: OrderedDict[str, Job] = OrderedDict()
         self._tasks: dict[str, asyncio.Task[None]] = {}
         self._lock = asyncio.Lock()
@@ -83,6 +94,14 @@ class JobStore:
         self, job: Job, username: str, sites: dict[str, str] | None, config: ScanConfig
     ) -> None:
         job.state = JobState.RUNNING
+        key = cache_key(username, sites)
+        if self._cache is not None:
+            hit = await self._cache_get(key)
+            if hit is not None:
+                job.report = hit
+                job.cached = True
+                job.state = JobState.DONE
+                return
         try:
             report = await self._scan_fn(username, sites, config)
         except Exception as exc:  # noqa: BLE001 - surfaced to the caller as a failed job
@@ -91,6 +110,22 @@ class JobStore:
             return
         job.report = report
         job.state = JobState.DONE
+        if self._cache is not None:
+            await self._cache_set(key, report)
+
+    async def _cache_get(self, key: str) -> dict[str, Any] | None:
+        assert self._cache is not None
+        try:
+            return await self._cache.get(key)
+        except Exception:  # noqa: BLE001 - a cache miss must never fail a scan
+            return None
+
+    async def _cache_set(self, key: str, report: dict[str, Any]) -> None:
+        assert self._cache is not None
+        try:
+            await self._cache.set(key, report, self._cache_ttl)
+        except Exception:  # noqa: BLE001 - caching is best-effort
+            return
 
     def get(self, job_id: str) -> Job | None:
         return self._jobs.get(job_id)
