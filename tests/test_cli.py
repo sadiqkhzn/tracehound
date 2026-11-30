@@ -46,14 +46,14 @@ def test_render_only_found_hides_others() -> None:
 def test_run_with_empty_catalogue(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr("tracehound.interfaces.cli.main.load_sites", lambda path=None: {})
+    monkeypatch.setattr("tracehound.interfaces.cli.main.load_effective_sites", lambda path=None: {})
     code = run(["alice"])
     assert code == 0
     assert "0 found" in capsys.readouterr().out
 
 
 def test_run_rejects_short_username(capsys: pytest.CaptureFixture[str]) -> None:
-    monkeypatch_target = "tracehound.interfaces.cli.main.load_sites"
+    monkeypatch_target = "tracehound.interfaces.cli.main.load_effective_sites"
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(monkeypatch_target, lambda path=None: {})
         code = run(["a"])
