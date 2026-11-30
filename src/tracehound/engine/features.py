@@ -46,8 +46,10 @@ class FeatureExtractor:
 
     def extract(self, result: FetchResult, username: str) -> PageFeatures:
         tree = HTMLParser(result.body or "")
-        title = (tree.css_first("title").text() if tree.css_first("title") else "") or ""
-        text = (tree.body.text(separator=" ") if tree.body else tree.text()) or ""
+        title_node = tree.css_first("title")
+        title = (title_node.text() if title_node is not None else "") or ""
+        body_node = tree.body
+        text = (body_node.text(separator=" ") if body_node is not None else tree.text()) or ""
         lowered = text.lower()
         lowered_title = title.lower()
 
@@ -82,4 +84,6 @@ class FeatureExtractor:
     @staticmethod
     def _og_type_profile(tree: HTMLParser) -> bool:
         node = tree.css_first('meta[property="og:type"]')
-        return bool(node) and (node.attributes.get("content") or "").lower() == "profile"
+        if node is None:
+            return False
+        return (node.attributes.get("content") or "").lower() == "profile"

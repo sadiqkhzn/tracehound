@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from tracehound.engine.features import FeatureExtractor
-
 from conftest import make_result, not_found_html, profile_html
+from tracehound.engine.features import FeatureExtractor
 
 
 def test_profile_page_features() -> None:

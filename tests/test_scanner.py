@@ -4,12 +4,11 @@ import asyncio
 
 import pytest
 
+from conftest import FakeFetcher, make_result, not_found_html, profile_html
 from tracehound.engine.config import ScanConfig
 from tracehound.engine.fetch import FetchResult
 from tracehound.engine.models import SiteCheck, Verdict
 from tracehound.engine.scanner import Scanner, build_profile_url
-
-from conftest import FakeFetcher, make_result, not_found_html, profile_html
 
 
 def test_build_profile_url() -> None:

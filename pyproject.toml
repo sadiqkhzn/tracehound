@@ -30,8 +30,10 @@ dev = [
     "pytest>=8",
     "pytest-asyncio>=0.23",
     "pytest-cov>=5",
-    "ruff>=0.6",
-    "mypy>=1.11",
+    # Lint and type-check tools are pinned exactly: new ruff/mypy releases add
+    # rules that can fail CI on unchanged code, so the version is bumped on purpose.
+    "ruff==0.16.9",
+    "mypy==2.3.1",
     "pre-commit>=3.7",
 ]
 
@@ -62,11 +64,11 @@ strict = true
 warn_unused_ignores = true
 disallow_untyped_defs = true
 
-# Third-party parser ships a compiled extension with no type information.
+# Tolerate selectolax being absent from the type environment; when its inline
+# types are present, the engine code is written to satisfy them.
 [[tool.mypy.overrides]]
 module = ["selectolax.*"]
 ignore_missing_imports = true
-follow_imports = "skip"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
