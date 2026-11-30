@@ -23,6 +23,7 @@ class JobView(BaseModel):
     id: str
     username: str
     state: str
+    cached: bool = False
     report: dict[str, Any] | None = None
     error: str | None = None
 
